@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>June Sales → Party Tracker 🎉</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    background:
+      radial-gradient(1200px 800px at 10% -10%, rgba(255,61,150,0.20), transparent 60%),
+      radial-gradient(1000px 700px at 100% 10%, rgba(0,229,255,0.18), transparent 60%),
+      radial-gradient(900px 600px at 50% 110%, rgba(255,215,0,0.15), transparent 60%),
+      linear-gradient(180deg, #0d0822 0%, #160a2e 60%, #0d0822 100%);
+    background-attachment: fixed;
+  }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .wrap { position: relative; z-index: 2; padding: 22px 32px 24px; min-height: 100vh; display: flex; flex-direction: column; gap: 18px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .title { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; margin: 0; line-height: 1.05;
+    background: linear-gradient(90deg, #ff3d96 0%, #ffd166 50%, #00e5ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 60px rgba(255,61,150,0.25);
+  }
+  .subtitle { font-size: 16px; color: #c9b9ff; opacity: 0.9; }
+  .status { font-size: 13px; color: #c9b9ff; display: flex; align-items: center; gap: 8px; opacity: 0.85; }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: #00f5a0; box-shadow: 0 0 12px #00f5a0; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+  .card { position: relative; padding: 30px 34px; border-radius: 26px; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.4), inset 0 0 60px rgba(255,255,255,0.02);
+    display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px;
+  }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; opacity: 0.95; }
+  .card::after { content: ""; position: absolute; inset: -2px; border-radius: 28px; padding: 2px;
+    background: linear-gradient(135deg, transparent, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  }
+  .card.green::before { background: linear-gradient(90deg, #00f5a0, #16d27a); box-shadow: 0 0 26px rgba(0,245,160,0.55); }
+  .card.yellow::before { background: linear-gradient(90deg, #ffd166, #f5b939); box-shadow: 0 0 26px rgba(255,209,102,0.5); }
+  .card.red::before { background: linear-gradient(90deg, #ff7a8a, #ff5a5a); box-shadow: 0 0 26px rgba(255,90,90,0.5); }
+  .card.celebrate::after {
+    background: linear-gradient(90deg, #ff3d96, #ffd166, #00e5ff, #ff3d96);
+    background-size: 300% 100%; opacity: 1; animation: sweep 6s linear infinite;
+  }
+  @keyframes sweep { to { background-position: 300% 0; } }
+
+  .head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .flag { font-size: 56px; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5)); transition: transform 0.4s; }
+  .card:hover .flag, .card.celebrate .flag { transform: scale(1.18) rotate(-6deg); }
+  .office { font-size: 38px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+  .pill { font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.12em;
+    background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.12); margin-left: auto;
+  }
+  .card.green .pill { background: linear-gradient(90deg, rgba(0,245,160,0.25), rgba(22,210,122,0.25)); color: #c2ffe0; border-color: rgba(0,245,160,0.4); }
+  .card.yellow .pill { background: linear-gradient(90deg, rgba(255,209,102,0.22), rgba(245,185,57,0.22)); color: #ffe7a8; border-color: rgba(255,209,102,0.4); }
+  .card.red .pill { background: linear-gradient(90deg, rgba(255,122,138,0.22), rgba(255,90,90,0.22)); color: #ffd0d6; border-color: rgba(255,122,138,0.4); }
+
+  .body { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .body .nums .amount { font-size: 80px; font-weight: 900; letter-spacing: -0.04em; line-height: 1;
+    background: linear-gradient(180deg, #fff 0%, #e6dcff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0,0,0,0.5));
+  }
+  .body .nums .target { font-size: 22px; color: #c9b9ff; opacity: 0.9; font-weight: 600; margin-top: 6px; }
+  .body .nums .togo { font-size: 17px; color: #ffd6ef; margin-top: 8px; font-weight: 600; }
+  .body .nums .togo b { color: #fff; font-weight: 800; }
+
+  .ring { position: relative; width: 170px; height: 170px; }
+  .ring svg { width: 100%; height: 100%; overflow: visible; }
+  .ring .ring-bg { stroke: rgba(255,255,255,0.08); }
+  .ring .ring-fg { stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1); }
+  .card.green .ring .ring-fg { stroke: url(#gradG); filter: drop-shadow(0 0 12px rgba(0,245,160,0.6)); }
+  .card.yellow .ring .ring-fg { stroke: url(#gradY); filter: drop-shadow(0 0 12px rgba(255,209,102,0.6)); }
+  .card.red .ring .ring-fg { stroke: url(#gradR); filter: drop-shadow(0 0 12px rgba(255,122,138,0.6)); }
+  .ring .center-pct { font-size: 38px; font-weight: 900; fill: #fff; }
+  .ring .center-sub { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; fill: #c9b9ff; }
+
+  .bar { position: relative; height: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 999px; transition: width 1s cubic-bezier(.2,.7,.2,1); position: relative; width: 0%; }
+  .card.green .bar .fill { background: linear-gradient(90deg, #00f5a0, #16d27a); }
+  .card.yellow .bar .fill { background: linear-gradient(90deg, #ffd166, #f5b939); }
+  .card.red .bar .fill { background: linear-gradient(90deg, #ff7a8a, #ff5a5a); }
+  .bar .fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); animation: shine 2.6s infinite; }
+  @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .bar .pace { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #fff; opacity: 0.85; box-shadow: 0 0 8px rgba(255,255,255,0.6); }
+  .bar .pace::after { content: ""; position: absolute; top: -5px; left: -4px; width: 10px; height: 10px; background: #fff; border-radius: 50%; box-shadow: 0 0 12px rgba(255,255,255,0.8); }
+
+  .partymsg { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    font-size: 18px; font-weight: 700; color: #fff;
+  }
+  .partymsg .em { font-size: 28px; line-height: 1; }
+  .partymsg .gap { margin-left: auto; font-size: 14px; font-weight: 600; opacity: 0.9; }
+  .partymsg .gap.good { color: #c2ffe0; }
+  .partymsg .gap.bad { color: #ffd0d6; }
+
+  .footer { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #a89ad6; flex-wrap: wrap; gap: 12px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .legend .g { background: #00f5a0; box-shadow: 0 0 8px rgba(0,245,160,0.6); }
+  .legend .y { background: #ffd166; box-shadow: 0 0 8px rgba(255,209,102,0.6); }
+  .legend .r { background: #ff7a8a; box-shadow: 0 0 8px rgba(255,122,138,0.6); }
+  .legend .p { background: #fff; border-radius: 50%; }
+
+  .balloons { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .balloon { position: absolute; bottom: -120px; font-size: 36px; opacity: 0.18; animation: rise linear infinite; }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0) rotate(-6deg); opacity: 0; }
+    10% { opacity: 0.22; } 90% { opacity: 0.22; }
+    100% { transform: translateY(-110vh) translateX(40px) rotate(8deg); opacity: 0; }
+  }
+
+  .loading { padding: 60px; text-align: center; color: #c9b9ff; font-size: 18px; }
+  .loading .spinner { font-size: 40px; animation: spin 2s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .errorbox { color: #ffd0d6; max-width: 720px; margin: 60px auto; background: rgba(20, 10, 40, 0.8); border: 1px solid rgba(255,122,138,0.3); border-radius: 18px; padding: 28px; text-align: left; backdrop-filter: blur(8px); }
+  .errorbox h3 { margin-top: 0; color: #ff7a8a; }
+  .errorbox code { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #ffd166; }
+  .errorbox ol { line-height: 1.7; }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: 1fr; grid-template-rows: none; }
+    .body { grid-template-columns: 1fr; }
+    .ring { margin: 0 auto; }
+    .body .nums .amount { font-size: 56px; }
+    .office { font-size: 30px; }
+    .flag { font-size: 44px; }
+    .title { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="balloons" aria-hidden="true" id="balloons"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f5a0"/><stop offset="100%" stop-color="#16d27a"/></linearGradient>
+    <linearGradient id="gradY" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#f5b939"/></linearGradient>
+    <linearGradient id="gradR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff7a8a"/><stop offset="100%" stop-color="#ff5a5a"/></linearGradient>
+  </defs>
+</svg>
+
+<main class="wrap" id="root">
+  <div class="loading" role="status"><div class="spinner">🎉</div><div>Loading the party tracker…</div></div>
+</main>
+
+<script>
+const SHEET_ID = "18mRksf6fzDn21b33TwWwwDME7RVzNIFbrkVWoVWFNHQ";
+const SALES_SHEET_NAME = "Summarised Sales";
+const TARGETS_SHEET_NAME = "Targets";
+const OFFICES = ["London Office", "Tel Aviv Office", "Paris Office", "Munich Office"];
+const OFFICE_FLAGS = {
+  "London Office":   "🇬🇧",
+  "Tel Aviv Office": "🇮🇱",
+  "Paris Office":    "🇫🇷",
+  "Munich Office":   "🇩🇪"
+};
+const REFRESH_MS = 15 * 60 * 1000;
+
+const fmtMoney = n => {
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(0) + "K";
+  return "$" + Math.round(n).toLocaleString();
+};
+const fmtPct = n => (Math.round(n * 10) / 10).toFixed(1) + "%";
+const parseDollar = s => {
+  if (s == null) return 0;
+  if (typeof s === "number") return s;
+  const n = parseFloat(String(s).replace(/[$,£€\s]/g, ""));
+  return isNaN(n) ? 0 : n;
+};
+
+function loadSheetJSONP(name, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const cb = "gvizCb_" + Math.random().toString(36).slice(2);
+    let done = false;
+    const script = document.createElement("script");
+    const cleanup = () => {
+      done = true;
+      try { delete window[cb]; } catch { window[cb] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    window[cb] = data => { if (done) return; cleanup(); resolve(data); };
+    setTimeout(() => { if (done) return; cleanup(); reject(new Error("Timed out loading '" + name + "'")); }, timeoutMs);
+    script.onerror = () => { if (done) return; cleanup(); reject(new Error("Failed to load '" + name + "' — check sharing")); };
+    script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID
+      + "/gviz/tq?sheet=" + encodeURIComponent(name)
+      + "&tqx=responseHandler:" + cb;
+    document.head.appendChild(script);
+  });
+}
+
+function gvizToRows(data) {
+  if (!data || !data.table) return [];
+  const cols = (data.table.cols || []).map(c => (c.label || c.id || "").trim());
+  const rows = [cols];
+  for (const r of (data.table.rows || [])) {
+    rows.push((r.c || []).map(c => !c ? "" : (c.f != null ? c.f : (c.v == null ? "" : c.v))));
+  }
+  return rows;
+}
+
+function sumSalesByOffice(rows) {
+  if (!rows.length) return {};
+  const header = rows[0].map(h => String(h).toLowerCase().trim());
+  let amountIdx = header.findIndex(h => h.includes("sum of one number"));
+  if (amountIdx === -1) amountIdx = header.findIndex(h => h.includes("one number"));
+  const officeIdx = header.findIndex(h => h === "office");
+  if (amountIdx === -1 || officeIdx === -1) return {};
+  const totals = {};
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const office = String(r[officeIdx] || "").trim();
+    if (!office) continue;
+    totals[office] = (totals[office] || 0) + parseDollar(r[amountIdx]);
+  }
+  return totals;
+}
+
+function parseTargets(rows) {
+  const targets = {};
+  const candidates = [].concat(rows[0] ? [rows[0]] : [], rows.slice(1));
+  for (const r of candidates) {
+    if (!r || r.length < 2) continue;
+    const office = String(r[0] || "").trim();
+    if (!/Office$/.test(office)) continue;
+    targets[office] = parseDollar(r[1]);
+  }
+  return targets;
+}
+
+function paceInfo() {
+  const now = new Date();
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const daysInMonth = monthEnd.getDate();
+  const dayOfMonth = Math.min(daysInMonth, now.getDate());
+  return {
+    daysInMonth, dayOfMonth,
+    daysLeft: daysInMonth - dayOfMonth,
+    monthName: now.toLocaleString(undefined, { month: "long" }),
+    pctElapsed: (dayOfMonth / daysInMonth) * 100
+  };
+}
+
+function classify(pct, paceElapsed) {
+  if (pct >= paceElapsed) return "green";
+  if (pct >= paceElapsed * 0.75) return "yellow";
+  return "red";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function partyMessage(pct) {
+  if (pct >= 100) return { emoji: "🎉🎊🥳", text: "PARTY UNLOCKED!" };
+  if (pct >= 90)  return { emoji: "🍾",      text: "So close — chill the champagne!" };
+  if (pct >= 75)  return { emoji: "🥳",      text: "Almost party time!" };
+  if (pct >= 50)  return { emoji: "🎈",      text: "Halfway to the balloons!" };
+  if (pct >= 25)  return { emoji: "🎯",      text: "Warming up — keep going." };
+  return { emoji: "🚀", text: "Let's get this party started!" };
+}
+
+function statusLabel(cls) {
+  return cls === "green" ? "🚀 Crushing It"
+       : cls === "yellow" ? "⚡ Catching Up"
+       : "💪 Need a Push";
+}
+
+function animateValue(el, from, to, durMs, fmt) {
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / durMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = fmt(from + (to - from) * eased);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+let particles = [];
+const COLORS = ["#ff3d96", "#00e5ff", "#ffd166", "#00f5a0", "#ff9a3d", "#c084ff"];
+
+function sizeCanvas() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", sizeCanvas);
+sizeCanvas();
+
+function spawn(count, fromX, fromY) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: fromX != null ? fromX : Math.random() * innerWidth,
+      y: fromY != null ? fromY : -10,
+      vx: (Math.random() - 0.5) * (fromX != null ? 6 : 1.4),
+      vy: (fromX != null ? -Math.random() * 5 - 2 : 0.6 + Math.random() * 1.6),
+      g: 0.04 + Math.random() * 0.04,
+      r: 3 + Math.random() * 5,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      rot: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.15,
+      shape: Math.random() < 0.5 ? "rect" : "circle"
+    });
+  }
+}
+function tick() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (particles.length > 600) particles.splice(0, particles.length - 600);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+    if (p.y > innerHeight + 20) { particles.splice(i, 1); continue; }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+    if (p.shape === "rect") ctx.fillRect(-p.r/2, -p.r/3, p.r, p.r * 0.6);
+    else { ctx.beginPath(); ctx.arc(0, 0, p.r/2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+let drifters = 1;
+setInterval(() => spawn(drifters), 350);
+
+function burstFromElement(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  spawn(60, r.left + r.width / 2, r.top + r.height / 2);
+}
+
+(function makeBalloons() {
+  const wrap = document.getElementById("balloons");
+  const emojis = ["🎈", "🎈", "🎈", "🎉", "🎊"];
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    b.style.left = (5 + Math.random() * 90) + "%";
+    b.style.animationDuration = (28 + Math.random() * 24) + "s";
+    b.style.animationDelay = (-Math.random() * 30) + "s";
+    b.style.fontSize = (24 + Math.random() * 30) + "px";
+    wrap.appendChild(b);
+  }
+})();
+
+function render(totals, targets) {
+  const pace = paceInfo();
+  let bestPct = 0;
+  for (const o of OFFICES) {
+    const a = totals[o] || 0, t = targets[o] || 0;
+    if (t) bestPct = Math.max(bestPct, (a / t) * 100);
+  }
+  drifters = bestPct >= 100 ? 6 : bestPct >= 75 ? 3 : bestPct >= 50 ? 2 : 1;
+
+  const R = 72;
+  const CIRC = 2 * Math.PI * R;
+
+  const cards = OFFICES.map(office => {
+    const actual = totals[office] || 0;
+    const target = targets[office] || 0;
+    const pct = target ? (actual / target) * 100 : 0;
+    const cls = classify(pct, pace.pctElapsed);
+    const fillWidth = Math.min(100, pct);
+    const paceLeft = Math.min(100, pace.pctElapsed);
+    const gap = pct - pace.pctElapsed;
+    const gapCls = gap >= 0 ? "good" : "bad";
+    const gapLabel = (gap >= 0 ? "+" : "") + fmtPct(gap) + " vs pace";
+    const offset = CIRC * (1 - Math.min(1, pct / 100));
+    const msg = partyMessage(pct);
+    const togo = pct >= 100
+      ? "🎉 Party unlocked!"
+      : "<b>" + fmtMoney(Math.max(0, target - actual)) + "</b> to party";
+
+    return ''
+      + '<article class="card ' + cls + (pct >= 100 ? ' celebrate' : '') + '" data-office="' + escapeHtml(office) + '">'
+      + '<div class="head">'
+      + '<div class="flag" aria-hidden="true">' + OFFICE_FLAGS[office] + '</div>'
+      + '<div class="office">' + escapeHtml(office.replace(" Office", "")) + '</div>'
+      + '<span class="pill">' + statusLabel(cls) + '</span>'
+      + '</div>'
+      + '<div class="body">'
+      + '<div class="nums">'
+      + '<div class="amount" data-target="' + actual + '">' + fmtMoney(0) + '</div>'
+      + '<div class="target">of ' + fmtMoney(target) + ' target</div>'
+      + '<div class="togo">' + togo + '</div>'
+      + '</div>'
+      + '<div class="ring">'
+      + '<svg viewBox="-90 -90 180 180">'
+      + '<circle class="ring-bg" r="' + R + '" cx="0" cy="0" fill="none" stroke-width="14"/>'
+      + '<circle class="ring-fg" r="' + R + '" cx="0" cy="0" fill="none" stroke-width="14" '
+      + 'stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + CIRC + '" '
+      + 'transform="rotate(-90)" data-offset="' + offset + '"/>'
+      + '<text class="center-pct" x="0" y="6" text-anchor="middle" data-target="' + pct + '">0%</text>'
+      + '<text class="center-sub" x="0" y="28" text-anchor="middle">to party</text>'
+      + '</svg>'
+      + '</div>'
+      + '</div>'
+      + '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '">'
+      + '<div class="fill" data-target="' + fillWidth + '"></div>'
+      + '<div class="pace" style="left:' + paceLeft + '%" title="Month-elapsed pace"></div>'
+      + '</div>'
+      + '<div class="partymsg">'
+      + '<span class="em">' + msg.emoji + '</span>'
+      + '<span>' + msg.text + '</span>'
+      + '<span class="gap ' + gapCls + '">' + gapLabel + '</span>'
+      + '</div>'
+      + '</article>';
+  }).join("");
+
+  document.getElementById("root").innerHTML = ''
+    + '<header class="topbar">'
+    + '<div><h1 class="title">' + pace.monthName + ' → Party Tracker</h1>'
+    + '<div class="subtitle">Each office. Each party. ' + pace.daysLeft + ' days left in the month.</div></div>'
+    + '<div class="status" title="Auto-refreshes every ' + (REFRESH_MS / 60000) + ' minutes">'
+    + '<span class="dot" aria-hidden="true"></span>Updated ' + new Date().toLocaleTimeString() + '</div>'
+    + '</header>'
+    + '<section class="grid" aria-label="Per-office breakdown">' + cards + '</section>'
+    + '<footer class="footer">'
+    + '<div class="legend" aria-label="Legend">'
+    + '<span><i class="g" aria-hidden="true"></i>Crushing it</span>'
+    + '<span><i class="y" aria-hidden="true"></i>Catching up</span>'
+    + '<span><i class="r" aria-hidden="true"></i>Need a push</span>'
+    + '<span><i class="p" aria-hidden="true"></i>Where pace should be today</span>'
+    + '</div>'
+    + '<div>Hit your office target → your party · refreshes every ' + (REFRESH_MS / 60000) + ' min</div>'
+    + '</footer>';
+
+  document.querySelectorAll(".card").forEach(card => {
+    const amount = card.querySelector(".amount");
+    const pctText = card.querySelector(".center-pct");
+    const fill = card.querySelector(".bar .fill");
+    const ringFg = card.querySelector(".ring-fg");
+    const targetAmt = parseFloat(amount.dataset.target);
+    const targetPct = parseFloat(pctText.dataset.target);
+    const targetFill = parseFloat(fill.dataset.target);
+    const targetOffset = parseFloat(ringFg.dataset.offset);
+    animateValue(amount, 0, targetAmt, 1300, fmtMoney);
+    animateValue(pctText, 0, targetPct, 1300, v => fmtPct(v));
+    requestAnimationFrame(() => {
+      fill.style.width = targetFill + "%";
+      ringFg.setAttribute("stroke-dashoffset", targetOffset);
+    });
+    if (card.classList.contains("celebrate")) {
+      setTimeout(() => burstFromElement(card), 800);
+    }
+  });
+}
+
+function showError(msg, detail) {
+  document.getElementById("root").innerHTML = ''
+    + '<div class="errorbox" role="alert"><h3>Couldn\'t load the sheet</h3>'
+    + '<p><strong>' + escapeHtml(msg) + '</strong></p>'
+    + (detail ? '<pre style="white-space:pre-wrap;background:rgba(0,0,0,0.4);padding:12px;border-radius:6px;font-size:12px;color:#ffd166">' + escapeHtml(detail) + '</pre>' : '')
+    + '<ol>'
+    + '<li>Open the sheet → <strong>Share</strong> → "Anyone with the link" (Viewer).</li>'
+    + '<li>Confirm tab names: <code>Summarised Sales</code> and <code>Targets</code>.</li>'
+    + '<li>If your org blocks public sharing, use <strong>File → Share → Publish to web</strong>.</li>'
+    + '<li>Refresh this page.</li></ol>'
+    + '<p>Sheet ID: <code>' + escapeHtml(SHEET_ID) + '</code></p></div>';
+}
+
+async function load() {
+  try {
+    const [salesData, targetData] = await Promise.all([
+      loadSheetJSONP(SALES_SHEET_NAME),
+      loadSheetJSONP(TARGETS_SHEET_NAME)
+    ]);
+    if (salesData.status === "error") throw new Error("'" + SALES_SHEET_NAME + "' tab error");
+    if (targetData.status === "error") throw new Error("'" + TARGETS_SHEET_NAME + "' tab error");
+    const totals = sumSalesByOffice(gvizToRows(salesData));
+    const targets = parseTargets(gvizToRows(targetData));
+    if (!Object.keys(totals).length) return showError("Couldn't find sales totals in '" + SALES_SHEET_NAME + "'.");
+    if (!Object.keys(targets).length) return showError("Couldn't find targets in '" + TARGETS_SHEET_NAME + "'.");
+    render(totals, targets);
+  } catch (e) {
+    showError(e.message || String(e));
+  }
+}
+
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
