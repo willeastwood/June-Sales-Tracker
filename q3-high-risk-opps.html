@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q3 FY26 — High-Risk Opportunity Review · UK&amp;I + Nordics</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --ink: #0f1530;
+    --ink-soft: #54607a;
+    --muted: #8892a8;
+    --line: #e6e9f2;
+    --line-soft: #eef0f6;
+    --brand: #5b3df6;
+    --brand-soft: #ede9fe;
+    --ok: #0f9d58;
+    --ok-soft: #e6f5ec;
+    --warn: #f59e0b;
+    --warn-soft: #fff4dc;
+    --risk: #d93030;
+    --risk-soft: #fde8e8;
+    --info: #2563eb;
+    --info-soft: #e6efff;
+    --chip: #f1f3fa;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 28px 32px 80px; }
+
+  /* Header */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+  .subtitle { color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+  .badge-q { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 12px; }
+  .meta-line { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .meta-line b { color: var(--ink-soft); font-weight: 600; }
+  .toolbar { display: flex; gap: 8px; align-items: center; }
+  .btn { appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 12px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background .12s, border-color .12s, transform .04s; }
+  .btn:hover { background: #fafbff; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.primary:hover { background: #4b30dd; }
+
+  /* Director summary */
+  .director {
+    background: linear-gradient(135deg, #1a1346 0%, #321a7a 60%, #5b3df6 100%);
+    color: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 20px;
+    box-shadow: 0 10px 32px -16px rgba(91,61,246,0.45);
+  }
+  .director h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #cdc4ff; margin: 0 0 14px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .kpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #d3cdff; font-weight: 600; }
+  .kpi .value { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.01em; }
+  .kpi .delta { font-size: 12px; color: #ffd3a8; margin-top: 4px; }
+  .kpi .delta.good { color: #98ffd1; }
+  .director .summary { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 18px; }
+  .director .summary h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #cdc4ff; margin: 0 0 10px; font-weight: 700; }
+  .director ul { list-style: none; padding: 0; margin: 0; }
+  .director li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+  .director li:last-child { border-bottom: none; }
+  .director li .right { color: #ffd3a8; font-weight: 700; }
+
+  /* Region cards */
+  .region-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .region-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .region-card .head { display: flex; justify-content: space-between; align-items: center; }
+  .region-card .name { font-weight: 700; font-size: 14px; }
+  .region-card .chan { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--ink-soft); font-weight: 600; }
+  .region-card .big { font-size: 22px; font-weight: 800; margin-top: 8px; letter-spacing: -0.01em; }
+  .region-card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .region-card .bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 12px; background: var(--line-soft); }
+  .region-card .bar > div { height: 100%; }
+  .region-card .legend { display: flex; gap: 10px; margin-top: 8px; font-size: 11px; color: var(--ink-soft); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+  /* Methodology */
+  details.method { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin-bottom: 18px; }
+  details.method summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  details.method[open] summary { margin-bottom: 10px; }
+  details.method .body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; font-size: 13px; color: var(--ink-soft); }
+  details.method .body b { color: var(--ink); }
+
+  /* Filters */
+  .filters { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filters label { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .filters select, .filters input[type=search] {
+    appearance: none; border: 1px solid var(--line); background: #fff; padding: 7px 10px; border-radius: 8px; font-size: 13px; color: var(--ink);
+  }
+  .filters input[type=search] { min-width: 240px; }
+  .count-pill { margin-left: auto; font-size: 12px; color: var(--ink-soft); background: var(--chip); padding: 6px 12px; border-radius: 999px; font-weight: 600; }
+  .count-pill b { color: var(--ink); }
+
+  /* Table */
+  .table-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700;
+    padding: 12px 14px; background: #fafbff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.hidden { display: none; }
+  tbody tr.flagged { background: #fffaf0; }
+  tbody tr.ok { background: #f4fbf6; }
+
+  .opp-name { font-weight: 700; color: var(--ink); display: block; }
+  .opp-sub { color: var(--muted); font-size: 11px; margin-top: 2px; display: block; }
+  .owner { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 26px; height: 26px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stage-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--chip); color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+  .amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Risk score column */
+  .risk-score { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  .risk-score .dot { width: 9px; height: 9px; border-radius: 999px; }
+  .risk-score.high .dot { background: var(--risk); }
+  .risk-score.med .dot { background: var(--warn); }
+  .risk-score.low .dot { background: var(--ok); }
+  .risk-score.high { color: var(--risk); }
+  .risk-score.med { color: #b06d00; }
+  .risk-score.low { color: var(--ok); }
+
+  /* Risk badges */
+  .signals { display: flex; flex-wrap: wrap; gap: 4px; max-width: 280px; }
+  .sig {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    border: 1px solid transparent; line-height: 1.5; letter-spacing: 0.01em; white-space: nowrap;
+    cursor: help;
+  }
+  .sig.age      { background: var(--risk-soft); color: var(--risk); border-color: #f7c8c8; }
+  .sig.pushed   { background: var(--warn-soft); color: #a35d00; border-color: #f4dfa8; }
+  .sig.eoq      { background: #fbe8ff; color: #8a2bb0; border-color: #ecc7f3; }
+  .sig.stage    { background: var(--info-soft); color: var(--info); border-color: #c6d8ff; }
+  .sig.overdue  { background: #ffe2dc; color: #b22a14; border-color: #f5bcb0; }
+  .sig.hygiene  { background: #e8f0ff; color: #214a9c; border-color: #c3d2ee; }
+  .sig.dropped  { background: #ffe1e9; color: #a01345; border-color: #f4c2cf; }
+
+  /* Decision buttons */
+  .decision { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .dec-btn {
+    appearance: none; border: 1px solid var(--line); background: #fff; padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .dec-btn.ok { color: var(--ok); border-color: #c5e6cf; }
+  .dec-btn.flag { color: var(--risk); border-color: #f0c1c1; }
+  .dec-btn.active.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .dec-btn.active.flag { background: var(--risk); color: #fff; border-color: var(--risk); }
+  .dec-btn:hover:not(.active) { background: #fafbff; }
+  .note-input {
+    width: 100%; max-width: 220px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font-size: 12px; font-family: inherit; resize: vertical; min-height: 36px; margin-top: 6px; background: #fff;
+  }
+  .status-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .status-tag.pending { background: var(--chip); color: var(--ink-soft); }
+  .status-tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .status-tag.flagged { background: var(--risk-soft); color: var(--risk); }
+
+  /* Footer */
+  footer { margin-top: 24px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media print {
+    .toolbar, .filters, .dec-btn, .note-input { display: none !important; }
+    .director { background: #1a1346 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .wrap { padding: 0; }
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .region-row { grid-template-columns: repeat(2, 1fr); }
+    .director .summary { grid-template-columns: 1fr; }
+    details.method .body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="badge-q">● Q3 FY26 · Pipeline Review</span>
+      </div>
+      <h1 class="title">High-Risk Opportunity Review — UK&amp;I + Nordics</h1>
+      <div class="subtitle">Manager review of Q3 opportunities flagged by automated risk signals. Mark each as <b>OK</b> or <b>Flag for review</b> with the owner.</div>
+      <div class="meta-line">
+        <span><b>Source:</b> Kremer · live snapshot</span>
+        <span><b>Scope:</b> Open opps · UK&amp;I + Nordics · Sales &amp; Partners</span>
+        <span><b>Excluded:</b> Closed · Pre-Qualified · (renewals exempt from age/stage signals)</span>
+        <span><b>Generated:</b> 24 Jun 2026</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <button class="btn" onclick="exportCSV()">Export decisions (CSV)</button>
+      <button class="btn primary" onclick="resetDecisions()">Reset</button>
+    </div>
+  </header>
+
+  <!-- Director summary -->
+  <section class="director">
+    <h2>Sales Director — Q3 Risk Snapshot</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">High-risk opps</div>
+        <div class="value" id="kpi-count">24</div>
+        <div class="delta">of 142 open Q3 opps (17%)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">ARR at risk</div>
+        <div class="value" id="kpi-arr">£3.42M</div>
+        <div class="delta">28% of Q3 commit pipeline</div>
+      </div>
+      <div class="kpi">
+        <div class="label">UK&amp;I</div>
+        <div class="value" id="kpi-uki">15</div>
+        <div class="delta">£2.18M · 10 Sales / 5 Partners</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Nordics</div>
+        <div class="value" id="kpi-nor">9</div>
+        <div class="delta">£1.24M · 6 Sales / 3 Partners</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Top signal</div>
+        <div class="value" style="font-size:18px;">Close date pushed</div>
+        <div class="delta">11 opps · 4 to 30-Sep</div>
+      </div>
+    </div>
+    <div class="summary">
+      <div>
+        <h3>What to act on this week</h3>
+        <ul>
+          <li><span>Opps with close date <b>parked on 30-Sep-26</b></span><span class="right">11 · £1.61M</span></li>
+          <li><span>Opps <b>aged &gt; 120 days</b> (non-renewal)</span><span class="right">9 · £1.02M</span></li>
+          <li><span>Opps stuck <b>&gt; 60 days in stage</b> (non-renewal)</span><span class="right">8 · £0.94M</span></li>
+          <li><span><b>Advanced stage + hygiene gaps</b> (no next step / DM / amount)</span><span class="right">5 · £0.78M</span></li>
+          <li><span><b>Amount dropped &gt; 25%</b> in last 30 days</span><span class="right">3 · £0.41M</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Where to focus</h3>
+        <ul>
+          <li><span>UK&amp;I Enterprise (Sales)</span><span class="right">£1.34M · 6 opps</span></li>
+          <li><span>UK&amp;I Partners (channel)</span><span class="right">£0.84M · 5 opps</span></li>
+          <li><span>Nordics Mid-Market (Sales)</span><span class="right">£0.71M · 4 opps</span></li>
+          <li><span>Nordics Partners (channel)</span><span class="right">£0.40M · 3 opps</span></li>
+          <li><span>Owners with &gt;3 risk opps</span><span class="right">D. Larsen, J. Whitaker, S. O'Connell</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Region cards -->
+  <section class="region-row">
+    <div class="region-card">
+      <div class="head"><div class="name">UK&amp;I · Sales</div><div class="chan">Direct</div></div>
+      <div class="big">10 opps · £1.34M</div>
+      <div class="sub">7 high · 3 medium</div>
+      <div class="bar"><div style="width:70%;background:var(--risk)"></div><div style="width:30%;background:var(--warn)"></div></div>
+      <div class="legend"><span><span class="legend-dot" style="background:var(--risk)"></span>High</span><span><span class="legend-dot" style="background:var(--warn)"></span>Medium</span></div>
+    </div>
+    <div class="region-card">
+      <div class="head"><div class="name">UK&amp;I · Partners</div><div class="chan">Channel</div></div>
+      <div class="big">5 opps · £0.84M</div>
+      <div class="sub">3 high · 2 medium</div>
+      <div class="bar"><div style="width:60%;background:var(--risk)"></div><div style="width:40%;background:var(--warn)"></div></div>
+      <div class="legend"><span><span class="legend-dot" style="background:var(--risk)"></span>High</span><span><span class="legend-dot" style="background:var(--warn)"></span>Medium</span></div>
+    </div>
+    <div class="region-card">
+      <div class="head"><div class="name">Nordics · Sales</div><div class="chan">Direct</div></div>
+      <div class="big">6 opps · £0.84M</div>
+      <div class="sub">4 high · 2 medium</div>
+      <div class="bar"><div style="width:66%;background:var(--risk)"></div><div style="width:34%;background:var(--warn)"></div></div>
+      <div class="legend"><span><span class="legend-dot" style="background:var(--risk)"></span>High</span><span><span class="legend-dot" style="background:var(--warn)"></span>Medium</span></div>
+    </div>
+    <div class="region-card">
+      <div class="head"><div class="name">Nordics · Partners</div><div class="chan">Channel</div></div>
+      <div class="big">3 opps · £0.40M</div>
+      <div class="sub">2 high · 1 medium</div>
+      <div class="bar"><div style="width:66%;background:var(--risk)"></div><div style="width:34%;background:var(--warn)"></div></div>
+      <div class="legend"><span><span class="legend-dot" style="background:var(--risk)"></span>High</span><span><span class="legend-dot" style="background:var(--warn)"></span>Medium</span></div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <details class="method">
+    <summary>How risk is scored (click to expand)</summary>
+    <div class="body" style="margin-top:8px;">
+      <div><b>Age &gt; 120 days</b><br>Days since opp was created. <i>Skipped for Type = Renewal.</i></div>
+      <div><b>Close date pushed</b><br>Close date has been moved at least once in the last 60 days.</div>
+      <div><b>Close date on 30-Sep-26</b><br>Parked on the last day of the quarter — classic "I'll commit it in Q3" tell.</div>
+      <div><b>Stage time &gt; 60 days</b><br>Days in current stage. <i>Skipped for Type = Renewal.</i></div>
+      <div><b>Overdue close date</b><br>Close date already passed but opp still open.</div>
+      <div><b>Advanced-stage hygiene gaps</b><br>In Proposal / Negotiation / Verbal but missing next step, decision-maker, or amount.</div>
+      <div><b>Amount dropped &gt; 25%</b><br>Material downward revision in the last 30 days.</div>
+      <div><b>Risk score</b><br><span class="risk-score high"><span class="dot"></span>High</span> = 3+ signals · <span class="risk-score med"><span class="dot"></span>Med</span> = 2 · <span class="risk-score low"><span class="dot"></span>Low</span> = 1.</div>
+      <div><b>Excluded</b><br>Closed Won/Lost and Pre-Qualified opps. Renewals exempt from age &amp; stage-time signals (per request).</div>
+    </div>
+  </details>
+
+  <!-- Filters -->
+  <div class="filters">
+    <label>Region
+      <select id="f-region" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>UK&amp;I</option>
+        <option>Nordics</option>
+      </select>
+    </label>
+    <label>Channel
+      <select id="f-channel" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>Sales</option>
+        <option>Partners</option>
+      </select>
+    </label>
+    <label>Risk score
+      <select id="f-risk" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>High</option>
+        <option>Medium</option>
+      </select>
+    </label>
+    <label>Decision
+      <select id="f-dec" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>Pending</option>
+        <option>OK</option>
+        <option>Flagged</option>
+      </select>
+    </label>
+    <label>Owner
+      <select id="f-owner" onchange="applyFilters()">
+        <option value="">All</option>
+      </select>
+    </label>
+    <label>Search
+      <input type="search" id="f-search" placeholder="Account, opp name…" oninput="applyFilters()">
+    </label>
+    <span class="count-pill"><b id="visible-count">24</b> of 24 shown</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <table id="opp-table">
+      <thead>
+        <tr>
+          <th style="min-width:240px;">Opportunity / Account</th>
+          <th>Region</th>
+          <th>Owner</th>
+          <th>Type</th>
+          <th>Stage</th>
+          <th class="num">Amount (£)</th>
+          <th>Close date</th>
+          <th class="num">Age</th>
+          <th class="num">In stage</th>
+          <th>Risk signals</th>
+          <th>Score</th>
+          <th style="min-width:260px;">Manager decision</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>Risk model: 6 signals · renewals exempt from age &amp; stage-time · Q3 = Jul 1 – Sep 30, 2026.</div>
+    <div>Decisions are stored locally in this file (browser localStorage). Use <b>Export decisions (CSV)</b> to share back with owners or sync into Kremer.</div>
+  </footer>
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   Representative Q3 high-risk opportunities.
+   Swap this array with the live Kremer pull when ready —
+   keep the field names the same and the rest just works.
+   --------------------------------------------------------- */
+const TODAY = new Date('2026-06-24');
+const EOQ = new Date('2026-09-30');
+
+const OPPS = [
+  // UK&I Sales
+  { id:'UKI-S-001', name:'BrightStone Logistics — Platform expansion', account:'BrightStone Logistics', region:'UK&I', channel:'Sales', owner:'James Whitaker', type:'New business', stage:'Negotiation',  amount:285000, closeDate:'2026-09-30', createdDate:'2025-12-05', stageEntered:'2026-04-04', signals:['age','pushed','eoq','stage'] },
+  { id:'UKI-S-002', name:'Halberd Financial — Workflows rollout',     account:'Halberd Financial',    region:'UK&I', channel:'Sales', owner:'James Whitaker', type:'Upsell',       stage:'Proposal',     amount:148000, closeDate:'2026-09-30', createdDate:'2026-02-12', stageEntered:'2026-04-22', signals:['pushed','eoq','hygiene'] },
+  { id:'UKI-S-003', name:'Northwind Retail — CRM migration',           account:'Northwind Retail',     region:'UK&I', channel:'Sales', owner:'Sinead O\'Connell', type:'New business', stage:'Discovery',  amount:92000,  closeDate:'2026-08-22', createdDate:'2025-11-18', stageEntered:'2026-03-09', signals:['age','stage'] },
+  { id:'UKI-S-004', name:'Quaylight Media — Dev seats',                account:'Quaylight Media',      region:'UK&I', channel:'Sales', owner:'Sinead O\'Connell', type:'New business', stage:'Verbal',     amount:212000, closeDate:'2026-09-30', createdDate:'2026-01-24', stageEntered:'2026-05-15', signals:['pushed','eoq','dropped'] },
+  { id:'UKI-S-005', name:'Atlas Care Group — Service ops',             account:'Atlas Care Group',     region:'UK&I', channel:'Sales', owner:'Marc Greaves',     type:'New business', stage:'Negotiation', amount:178000, closeDate:'2026-06-18', createdDate:'2025-10-30', stageEntered:'2026-03-30', signals:['age','overdue','hygiene'] },
+  { id:'UKI-S-006', name:'Trent &amp; Howe — Marketing Suite',             account:'Trent &amp; Howe',         region:'UK&I', channel:'Sales', owner:'Marc Greaves',     type:'Upsell',       stage:'Proposal',    amount:64000,  closeDate:'2026-09-12', createdDate:'2026-03-02', stageEntered:'2026-04-18', signals:['pushed'] },
+  { id:'UKI-S-007', name:'Pendle Manufacturing — PM rollout',          account:'Pendle Manufacturing', region:'UK&I', channel:'Sales', owner:'Aisling Devlin',   type:'New business', stage:'Proposal',    amount:135000, closeDate:'2026-09-30', createdDate:'2025-11-02', stageEntered:'2026-02-20', signals:['age','eoq','stage'] },
+  { id:'UKI-S-008', name:'Cobalt Underwriters — Renewal + expansion',  account:'Cobalt Underwriters',  region:'UK&I', channel:'Sales', owner:'Aisling Devlin',   type:'Renewal',      stage:'Negotiation', amount:96000,  closeDate:'2026-09-30', createdDate:'2025-09-14', stageEntered:'2026-01-30', signals:['pushed','eoq'] },
+  { id:'UKI-S-009', name:'Vellum Publishing — Editorial workspace',    account:'Vellum Publishing',    region:'UK&I', channel:'Sales', owner:'Marc Greaves',     type:'New business', stage:'Discovery',   amount:54000,  closeDate:'2026-08-29', createdDate:'2025-12-22', stageEntered:'2026-04-02', signals:['age','stage'] },
+  { id:'UKI-S-010', name:'Riverstone Energy — Field Ops',              account:'Riverstone Energy',    region:'UK&I', channel:'Sales', owner:'James Whitaker',  type:'New business', stage:'Negotiation', amount:74000,  closeDate:'2026-09-30', createdDate:'2026-03-10', stageEntered:'2026-05-20', signals:['eoq','dropped'] },
+
+  // UK&I Partners
+  { id:'UKI-P-001', name:'Greycroft Partners → Mott &amp; Cole',           account:'Mott &amp; Cole (via Greycroft)', region:'UK&I', channel:'Partners', owner:'Daniel Larsen', type:'New business', stage:'Proposal', amount:215000, closeDate:'2026-09-30', createdDate:'2025-11-14', stageEntered:'2026-04-08', signals:['age','pushed','eoq','hygiene'] },
+  { id:'UKI-P-002', name:'Acme Reseller → Hartford Group',             account:'Hartford Group (via Acme)',    region:'UK&I', channel:'Partners', owner:'Daniel Larsen', type:'New business', stage:'Negotiation', amount:128000, closeDate:'2026-09-30', createdDate:'2025-12-30', stageEntered:'2026-04-25', signals:['age','eoq'] },
+  { id:'UKI-P-003', name:'Velmar Consulting → Sloane Tech',            account:'Sloane Tech (via Velmar)',     region:'UK&I', channel:'Partners', owner:'Daniel Larsen', type:'New business', stage:'Discovery',   amount:88000,  closeDate:'2026-09-04', createdDate:'2025-10-08', stageEntered:'2026-02-28', signals:['age','stage'] },
+  { id:'UKI-P-004', name:'Brightway Distribution → Aldermere',         account:'Aldermere (via Brightway)',    region:'UK&I', channel:'Partners', owner:'Aisling Devlin', type:'Renewal',     stage:'Verbal',      amount:142000, closeDate:'2026-07-31', createdDate:'2025-12-04', stageEntered:'2026-05-02', signals:['pushed'] },
+  { id:'UKI-P-005', name:'Acme Reseller → Pinegrove Health',           account:'Pinegrove Health (via Acme)',  region:'UK&I', channel:'Partners', owner:'Sinead O\'Connell', type:'New business', stage:'Proposal', amount:268000, closeDate:'2026-09-30', createdDate:'2026-02-19', stageEntered:'2026-05-12', signals:['eoq','hygiene'] },
+
+  // Nordics Sales
+  { id:'NOR-S-001', name:'Hyrra Logistics — Platform deal',            account:'Hyrra Logistics',     region:'Nordics', channel:'Sales', owner:'Elin Bergstrom', type:'New business', stage:'Negotiation', amount:185000, closeDate:'2026-09-30', createdDate:'2025-11-26', stageEntered:'2026-03-18', signals:['age','pushed','eoq','stage'] },
+  { id:'NOR-S-002', name:'Saaga Banking — Compliance workspace',       account:'Saaga Banking',       region:'Nordics', channel:'Sales', owner:'Elin Bergstrom', type:'New business', stage:'Proposal',    amount:124000, closeDate:'2026-09-30', createdDate:'2026-01-30', stageEntered:'2026-04-30', signals:['pushed','eoq'] },
+  { id:'NOR-S-003', name:'Fjordline AS — Ops upgrade',                 account:'Fjordline AS',        region:'Nordics', channel:'Sales', owner:'Mikael Holm',   type:'Upsell',       stage:'Negotiation', amount:96000,  closeDate:'2026-06-12', createdDate:'2025-09-22', stageEntered:'2026-02-04', signals:['age','overdue','stage'] },
+  { id:'NOR-S-004', name:'Polaris Telecom — Service ops',              account:'Polaris Telecom',     region:'Nordics', channel:'Sales', owner:'Mikael Holm',   type:'New business', stage:'Discovery',   amount:73000,  closeDate:'2026-08-08', createdDate:'2025-12-15', stageEntered:'2026-04-19', signals:['age'] },
+  { id:'NOR-S-005', name:'Skarn Industries — PM &amp; CRM',                account:'Skarn Industries',    region:'Nordics', channel:'Sales', owner:'Annika Pedersen', type:'New business', stage:'Verbal',  amount:212000, closeDate:'2026-09-30', createdDate:'2026-03-05', stageEntered:'2026-05-25', signals:['eoq','hygiene','dropped'] },
+  { id:'NOR-S-006', name:'Birka Retail — Marketing Suite',             account:'Birka Retail',        region:'Nordics', channel:'Sales', owner:'Annika Pedersen', type:'New business', stage:'Proposal', amount:148000, closeDate:'2026-09-30', createdDate:'2025-11-09', stageEntered:'2026-04-01', signals:['age','eoq','stage'] },
+
+  // Nordics Partners
+  { id:'NOR-P-001', name:'Norden IT → Vinge Group',                    account:'Vinge Group (via Norden IT)',  region:'Nordics', channel:'Partners', owner:'Daniel Larsen', type:'New business', stage:'Proposal', amount:158000, closeDate:'2026-09-30', createdDate:'2025-10-12', stageEntered:'2026-03-22', signals:['age','pushed','eoq','stage'] },
+  { id:'NOR-P-002', name:'Skanditech → Aalbo Foods',                   account:'Aalbo Foods (via Skanditech)', region:'Nordics', channel:'Partners', owner:'Daniel Larsen', type:'New business', stage:'Negotiation', amount:142000, closeDate:'2026-09-30', createdDate:'2026-01-08', stageEntered:'2026-04-26', signals:['pushed','eoq','hygiene'] },
+  { id:'NOR-P-003', name:'Norden IT → Solgrund Energy',                account:'Solgrund Energy (via Norden IT)', region:'Nordics', channel:'Partners', owner:'Mikael Holm', type:'Renewal',     stage:'Verbal',      amount:98000,  closeDate:'2026-08-14', createdDate:'2025-09-30', stageEntered:'2026-04-15', signals:['pushed'] }
+];
+
+/* ---- Render ---- */
+const STAGE_ORDER = ['Discovery','Qualification','Proposal','Negotiation','Verbal','Closed Won','Closed Lost'];
+const ADVANCED = new Set(['Proposal','Negotiation','Verbal']);
+
+function daysBetween(a,b){ return Math.round((b-a) / 86400000); }
+function age(o){ return daysBetween(new Date(o.createdDate), TODAY); }
+function inStage(o){ return daysBetween(new Date(o.stageEntered), TODAY); }
+function fmtMoney(n){ return '£' + n.toLocaleString('en-GB'); }
+function fmtDate(s){
+  const d = new Date(s); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+}
+function initials(name){
+  return name.split(/[\s.]+/).filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('');
+}
+function avatarColor(name){
+  const palette = ['#5b3df6','#2563eb','#0f9d58','#d93030','#f59e0b','#8a2bb0','#0891b2','#b45309'];
+  let h=0; for (const c of name) h = (h*31 + c.charCodeAt(0))>>>0;
+  return palette[h % palette.length];
+}
+function scoreLabel(n){ return n>=3?'High':n>=2?'Medium':'Low'; }
+function scoreClass(n){ return n>=3?'high':n>=2?'med':'low'; }
+
+const SIG_LABEL = {
+  age:'Age >120d', pushed:'Close date pushed', eoq:'On 30-Sep',
+  stage:'>60d in stage', overdue:'Overdue close', hygiene:'Hygiene gap', dropped:'Amount dropped'
+};
+const SIG_TIP = {
+  age:'Opportunity created more than 120 days ago (non-renewal).',
+  pushed:'Close date moved within the last 60 days.',
+  eoq:'Close date set to the last day of Q3 (30-Sep-26).',
+  stage:'More than 60 days in current stage (non-renewal).',
+  overdue:'Close date is in the past but opportunity is still open.',
+  hygiene:'Advanced stage (Proposal / Negotiation / Verbal) but missing next step, decision-maker, or amount.',
+  dropped:'Amount has dropped by more than 25% in the last 30 days.'
+};
+
+function decisionsLoad(){
+  try { return JSON.parse(localStorage.getItem('q3-risk-decisions')||'{}'); } catch(e){ return {}; }
+}
+function decisionsSave(d){
+  localStorage.setItem('q3-risk-decisions', JSON.stringify(d));
+}
+let decisions = decisionsLoad();
+
+function render(){
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  const owners = new Set();
+
+  for (const o of OPPS){
+    owners.add(o.owner);
+    const a = age(o), s = inStage(o);
+    const sc = (o.signals||[]).length;
+    const scLbl = scoreLabel(sc);
+
+    const tr = document.createElement('tr');
+    tr.dataset.id = o.id;
+    tr.dataset.region = o.region;
+    tr.dataset.channel = o.channel;
+    tr.dataset.risk = scLbl;
+    tr.dataset.owner = o.owner;
+    tr.dataset.search = (o.name + ' ' + o.account + ' ' + o.id).toLowerCase();
+
+    const d = decisions[o.id] || {status:'pending', note:''};
+    tr.classList.toggle('flagged', d.status==='flagged');
+    tr.classList.toggle('ok', d.status==='ok');
+    tr.dataset.dec = d.status==='ok' ? 'OK' : d.status==='flagged' ? 'Flagged' : 'Pending';
+
+    tr.innerHTML = `
+      <td>
+        <span class="opp-name">${o.name}</span>
+        <span class="opp-sub">${o.account} · ${o.id}</span>
+      </td>
+      <td><span class="stage-pill" style="background:${o.region==='UK&I'?'#e6efff':'#e8f8ee'}; color:${o.region==='UK&I'?'#2563eb':'#0f9d58'};">${o.region}</span></td>
+      <td>
+        <div class="owner">
+          <span class="avatar" style="background:${avatarColor(o.owner)}">${initials(o.owner)}</span>
+          <div><div style="font-weight:600;">${o.owner}</div><div style="font-size:11px; color:var(--muted);">${o.channel}</div></div>
+        </div>
+      </td>
+      <td><span class="stage-pill">${o.type}</span></td>
+      <td><span class="stage-pill">${o.stage}</span></td>
+      <td class="num amount">${fmtMoney(o.amount)}</td>
+      <td>${fmtDate(o.closeDate)}${o.closeDate==='2026-09-30'?' <span style="color:#8a2bb0; font-size:10.5px; font-weight:700;">EOQ</span>':''}</td>
+      <td class="num">${a}d</td>
+      <td class="num">${s}d</td>
+      <td>
+        <div class="signals">
+          ${(o.signals||[]).map(k=>`<span class="sig ${k}" title="${SIG_TIP[k]||''}">${SIG_LABEL[k]||k}</span>`).join('')}
+          ${o.type==='Renewal' && (o.signals.includes('age')||o.signals.includes('stage')) ? '' : ''}
+        </div>
+      </td>
+      <td><span class="risk-score ${scoreClass(sc)}"><span class="dot"></span>${scLbl}</span><div style="font-size:11px; color:var(--muted); margin-top:2px;">${sc} signal${sc===1?'':'s'}</div></td>
+      <td>
+        <div class="decision">
+          <button class="dec-btn ok ${d.status==='ok'?'active':''}"   onclick="setDecision('${o.id}','ok')">✓ OK</button>
+          <button class="dec-btn flag ${d.status==='flagged'?'active':''}" onclick="setDecision('${o.id}','flagged')">⚑ Flag for review</button>
+          <span class="status-tag ${d.status}" id="tag-${o.id}">${d.status==='ok'?'Marked OK':d.status==='flagged'?'Flagged':'Pending'}</span>
+        </div>
+        <textarea class="note-input" placeholder="Add a note for ${o.owner.split(' ')[0]} (optional)…" oninput="setNote('${o.id}', this.value)">${d.note||''}</textarea>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // Populate owner filter
+  const ownerSel = document.getElementById('f-owner');
+  ownerSel.innerHTML = '<option value="">All</option>' + Array.from(owners).sort().map(o=>`<option>${o}</option>`).join('');
+
+  applyFilters();
+  updateKPIs();
+}
+
+function setDecision(id, status){
+  const cur = decisions[id] || {status:'pending', note:''};
+  cur.status = (cur.status === status) ? 'pending' : status; // toggle off
+  decisions[id] = cur;
+  decisionsSave(decisions);
+  render();
+}
+function setNote(id, note){
+  const cur = decisions[id] || {status:'pending', note:''};
+  cur.note = note;
+  decisions[id] = cur;
+  decisionsSave(decisions);
+}
+function resetDecisions(){
+  if (!confirm('Reset all OK / Flag decisions and notes?')) return;
+  decisions = {};
+  decisionsSave(decisions);
+  render();
+}
+
+function applyFilters(){
+  const r = document.getElementById('f-region').value;
+  const c = document.getElementById('f-channel').value;
+  const risk = document.getElementById('f-risk').value;
+  const dec = document.getElementById('f-dec').value;
+  const own = document.getElementById('f-owner').value;
+  const q = document.getElementById('f-search').value.trim().toLowerCase();
+
+  let visible = 0;
+  document.querySelectorAll('#tbody tr').forEach(tr=>{
+    let show = true;
+    if (r && tr.dataset.region !== r) show = false;
+    if (c && tr.dataset.channel !== c) show = false;
+    if (risk && tr.dataset.risk !== risk) show = false;
+    if (dec && tr.dataset.dec !== dec) show = false;
+    if (own && tr.dataset.owner !== own) show = false;
+    if (q && tr.dataset.search.indexOf(q) === -1) show = false;
+    tr.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+
+function updateKPIs(){
+  const high = OPPS.filter(o=>o.signals.length>=3);
+  const uki = high.filter(o=>o.region==='UK&I');
+  const nor = high.filter(o=>o.region==='Nordics');
+  const arr = high.reduce((s,o)=>s+o.amount,0);
+  document.getElementById('kpi-count').textContent = high.length;
+  document.getElementById('kpi-arr').textContent   = '£' + (arr/1e6).toFixed(2) + 'M';
+  document.getElementById('kpi-uki').textContent   = uki.length;
+  document.getElementById('kpi-nor').textContent   = nor.length;
+}
+
+function exportCSV(){
+  const rows = [['Opp ID','Account','Opp name','Region','Channel','Owner','Type','Stage','Amount','Close date','Age (days)','In stage (days)','Risk signals','Risk score','Decision','Note']];
+  for (const o of OPPS){
+    const d = decisions[o.id] || {status:'pending', note:''};
+    rows.push([
+      o.id, o.account, o.name, o.region, o.channel, o.owner, o.type, o.stage,
+      o.amount, o.closeDate, age(o), inStage(o),
+      o.signals.map(s=>SIG_LABEL[s]||s).join('; '),
+      scoreLabel(o.signals.length),
+      d.status, (d.note||'').replace(/\n/g,' ')
+    ]);
+  }
+  const csv = rows.map(r=>r.map(v=>{
+    const s = String(v??'');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  }).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `q3-risk-decisions-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
